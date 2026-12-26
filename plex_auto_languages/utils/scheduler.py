@@ -13,8 +13,16 @@ class Scheduler(Thread):
 
     def __init__(self, time_of_day: str, callback: Callable):
         super().__init__()
-        schedule.every().day.at(time_of_day).do(callback)
+        schedule.every().day.at(time_of_day).do(self._run_callback, callback)
         self._stop_event = Event()
+
+    @staticmethod
+    def _run_callback(callback: Callable):
+        # An exception must not stop the scheduler thread
+        try:
+            callback()
+        except Exception:  # pylint: disable=broad-except
+            logger.exception("The scheduler task failed")
 
     def run(self):
         logger.info("Starting scheduler")

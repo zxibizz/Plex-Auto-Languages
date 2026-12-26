@@ -1,5 +1,6 @@
 > Fork of [RemiRigal/Plex-Auto-Languages](https://github.com/RemiRigal/Plex-Auto-Languages): switching tracks back to a
-> previous choice is propagated to the next episodes, and the choice is remembered per user. Dependencies are pinned.
+> previous choice is propagated to the next episodes, the choice is remembered per user, and the nightly history analysis
+> works again. Dependencies are pinned.
 > Image: `ghcr.io/zxibizz/plex-auto-languages` (linux/amd64), published on `v*` tags.
 
 # Plex Auto Languages

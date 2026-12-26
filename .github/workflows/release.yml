@@ -22,7 +22,7 @@ jobs:
       - name: Test inside the image
         run: |
           docker run --rm --entrypoint sh pal:test -c \
-            "pip install -q pytest==8.3.5 && python -m pytest -q tests/test_playing_selection.py"
+            "pip install -q pytest==8.3.5 && python -m pytest -q tests/test_playing_selection.py tests/test_history_analysis.py tests/test_scheduler.py"
 
   image:
     if: startsWith(github.ref, 'refs/tags/v')

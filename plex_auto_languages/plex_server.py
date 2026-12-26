@@ -276,12 +276,20 @@ class PlexServer(UnprivilegedPlexServer):
         # History
         min_date = datetime.now() - timedelta(days=1)
         history = self._plex.history(mindate=min_date)
-        for episode in [media for media in history if isinstance(media, Episode)]:
-            user = self.get_user_by_id(episode.accountID)
-            if user is None:
+        processed = set()
+        # Each show is processed once per user, from the last played episode: otherwise older selections would overwrite
+        # the newer ones
+        for media in [media for media in history if isinstance(media, Episode)]:
+            user_show = (media.accountID, media.grandparentKey)
+            if user_show in processed:
                 continue
-            episode.reload()
-            self.change_tracks(user.name, episode, EventType.SCHEDULER)
+            try:
+                if self._process_history_episode(media):
+                    processed.add(user_show)
+            except Exception:  # pylint: disable=broad-except
+                processed.add(user_show)
+                logger.exception(f"[Scheduler] Unable to process show {media.grandparentKey} from the history "
+                                 f"of user {media.accountID}")
 
         # Scan library
         added, updated = self.cache.refresh_library_cache()
@@ -299,6 +307,34 @@ class PlexServer(UnprivilegedPlexServer):
                 continue
             logger.info(f"[Scheduler] Processing updated episode {self.get_episode_short_name(item)}")
             self.process_new_or_updated_episode(item.key, EventType.SCHEDULER, False)
+
+    def _process_history_episode(self, media: Episode):
+        """ Returns False if the history item can't be used """
+        # History items have 'grandparentKey' but no 'grandparentRatingKey'
+        if media.grandparentKey is None:
+            return False
+        user = self.get_user_by_id(media.accountID)
+        if user is None:
+            return False
+        # The selected tracks depend on the user: fetch the show as that user
+        user_plex = self.get_plex_instance_of_user(media.accountID)
+        if user_plex is None:
+            return False
+        show = user_plex.fetch_item(media.grandparentKey)
+        if show is None:
+            return False
+        if self.should_ignore_show(show):
+            return True
+        # The history only has finished episodes: use the last one played, even partially, as the user may have changed
+        # the tracks in an episode that is still in progress
+        # '__dict__' because plexapi reloads a partial object, one request per episode, when an attribute is None
+        played = [e for e in show.episodes() if e.__dict__.get("lastViewedAt") is not None]
+        if len(played) == 0:
+            return True
+        reference = max(played, key=lambda e: e.lastViewedAt)
+        reference.reload()
+        self.change_tracks(user.name, reference, EventType.SCHEDULER)
+        return True
 
     def stop(self):
         if self._alert_handler:
