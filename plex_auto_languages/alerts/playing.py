@@ -76,9 +76,12 @@ class PlexPlaying(PlexAlert):
             audio_stream.id if audio_stream is not None else None,
             subtitle_stream.id if subtitle_stream is not None else None
         )
-        if item.key in plex.cache.default_streams and plex.cache.default_streams[item.key] == pair_id:
+        cache_key = (user_id, item.key)
+        if cache_key in plex.cache.default_streams and plex.cache.default_streams[cache_key] == pair_id:
             return
-        plex.cache.default_streams.setdefault(item.key, pair_id)
 
         # Change tracks if needed
         plex.change_tracks(username, item, EventType.PLAY_OR_ACTIVITY)
+
+        # Remember the selection only once it has been applied, so that a failed update is retried
+        plex.cache.default_streams[cache_key] = pair_id

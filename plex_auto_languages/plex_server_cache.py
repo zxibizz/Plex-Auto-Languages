@@ -26,7 +26,7 @@ class PlexServerCache():
         self._last_refresh = datetime.fromtimestamp(0)
         # Alerts cache
         self.session_states = {}     # session_key: session_state
-        self.default_streams = {}    # item_key: (audio_stream_id, substitle_stream_id)
+        self.default_streams = {}    # (user_id, item_key): (audio_stream_id, substitle_stream_id)
         self.user_clients = {}       # client_identifier: user_id
         self.newly_added = {}        # episode_id: added_at
         self.newly_updated = {}      # episode_id: updated_at

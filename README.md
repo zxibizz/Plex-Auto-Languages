@@ -1,3 +1,7 @@
+> Fork of [RemiRigal/Plex-Auto-Languages](https://github.com/RemiRigal/Plex-Auto-Languages): switching tracks back to a
+> previous choice is propagated to the next episodes, and the choice is remembered per user. Dependencies are pinned.
+> Image: `ghcr.io/zxibizz/plex-auto-languages` (linux/amd64), published on `v*` tags.
+
 # Plex Auto Languages
 
 [![GitHub Build](https://img.shields.io/github/actions/workflow/status/RemiRigal/Plex-Auto-Languages/dockerhub_build_push.yml?branch=master&style=flat-square)](https://github.com/RemiRigal/Plex-Auto-Languages/actions/workflows/dockerhub_build_push.yml)
